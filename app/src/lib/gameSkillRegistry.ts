@@ -76,20 +76,18 @@ export const GAME_SKILLS: GameSkill[] = [
   new GameSkill({
     name: "/studio",
     category: "orchestration",
-    label: { "zh-CN": "Studio（已关闭）", "en-US": "Studio (disabled)" },
+    label: { "zh-CN": "Studio 工作流", "en-US": "Studio workflow" },
     detail: {
-      "zh-CN":
-        "源码保留但默认不展示、不执行；普通编程/文字任务交给当前编程模型单模型总控",
-      "en-US":
-        "Source retained but hidden and non-executable by default; coding/writing stays under the current model as the single controller",
+      "zh-CN": "运行多智能体任务并记录验证结果",
+      "en-US": "Run parallel tasks and record verification in .ugs-run.",
     },
     protocol: {
-      triggers: "/studio、动态编排、复杂任务、多智能体",
-      allowedTools: "默认关闭；不应启动子进程 harness",
-      steps: ["拦截命令", "提示用户直接描述任务", "由当前编程模型单模型处理"],
-      outputFormat: "功能已关闭提示",
-      stopConditions: "提示已给出即结束",
-      verification: "不会启动 ugs studio，也不会写入 .ugs-run 运行账本",
+      triggers: "/studio",
+      allowedTools: "ugs studio",
+      steps: ["Plan", "Execute", "Verify"],
+      outputFormat: "Run status and report directory",
+      stopConditions: "Report completion or blocking failure",
+      verification: "Review .ugs-run evidence and skipped checks",
     },
   }),
   new GameSkill({

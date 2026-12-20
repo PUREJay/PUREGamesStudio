@@ -1,4 +1,4 @@
-export const STUDIO_ENABLED = false;
+export const STUDIO_ENABLED = true;
 
 const DISABLED_APP_SLASH_COMMAND_NAMES = new Set<string>([
   "/deep-research",

@@ -7619,12 +7619,7 @@ export default function AIDock({
     }
     const studioMatch = /^\/studio(?:\s+([\s\S]*))?$/i.exec(text);
     if (studioMatch) {
-      appendChatNote(
-        locale === "zh-CN"
-          ? "已关闭 /studio 动态多智能体编排。请直接描述编程、文档或分析需求，默认由当前编程模型单模型总控处理；素材生成、引擎识别、文件操作和验证仍由 UltraGameStudio 的专用能力承接。"
-          : "/studio dynamic multi-agent orchestration is disabled. Describe the coding, writing, or analysis task directly; the current coding model handles it as the single controller, while UltraGameStudio keeps specialized asset, engine, file, and verification capabilities.",
-        "system",
-      );
+      useStore.getState().runStudioPrompt((studioMatch[1] ?? "").trim());
       if (overrideText === undefined || options.clearDraft) {
         setComposerDraft("");
         draftRef.current = "";

@@ -25,6 +25,7 @@ const GAME_MCP_SERVER_IDS = new Set([
   'unity-mcp',
   PREFERRED_UNREAL_MCP_SERVER_ID,
   'godot-mcp',
+  'roblox-studio',
   'cocos-mcp-server',
 ]);
 
@@ -88,7 +89,7 @@ export interface ProjectLspSettings {
   servers: ProjectLspServerConfig[];
 }
 
-export type ProjectGameExpertEngine = 'auto' | 'unity' | 'unreal' | 'godot';
+export type ProjectGameExpertEngine = 'auto' | 'unity' | 'unreal' | 'godot' | 'roblox';
 
 export interface ProjectGameFeatureSettings {
   isGameProject: boolean;
@@ -190,7 +191,7 @@ function stringMap(value: unknown): Record<string, string> {
 }
 
 function isProjectGameExpertEngine(value: unknown): value is ProjectGameExpertEngine {
-  return value === 'unity' || value === 'unreal' || value === 'godot' || value === 'auto';
+  return value === 'unity' || value === 'unreal' || value === 'roblox' || value === 'godot' || value === 'auto';
 }
 
 function isProjectSpriteMode(value: unknown): value is ProjectSpriteMode {
@@ -217,10 +218,11 @@ export function normalizeProjectCodingChannel(
 
 export function isGameProjectEngine(
   engine: ProjectEngineKind | 'auto',
-): engine is Extract<ProjectEngineKind, 'unreal' | 'unity' | 'godot' | 'cocos'> {
+): engine is Extract<ProjectEngineKind, 'unreal' | 'unity' | 'godot' | 'roblox' | 'cocos'> {
   return (
     engine === 'unreal' ||
     engine === 'unity' ||
+    engine === 'roblox' ||
     engine === 'godot' ||
     engine === 'cocos'
   );
@@ -229,7 +231,7 @@ export function isGameProjectEngine(
 function gameExpertEngineForProjectEngine(
   engine: ProjectEngineKind | 'auto',
 ): ProjectGameExpertEngine {
-  return engine === 'unity' || engine === 'unreal' || engine === 'godot'
+  return engine === 'unity' || engine === 'unreal' || engine === 'godot' || engine === 'roblox'
     ? engine
     : 'auto';
 }
@@ -392,6 +394,7 @@ export function projectSettingsFromMetadata(
     engine:
       raw.engine === 'unreal' ||
       raw.engine === 'unity' ||
+      raw.engine === 'roblox' ||
       raw.engine === 'godot' ||
       raw.engine === 'cocos' ||
       raw.engine === 'unknown'
@@ -626,6 +629,8 @@ export function projectEngineLabel(engine: ProjectEngineKind | 'auto'): string {
       return 'Unreal Engine';
     case 'unity':
       return 'Unity';
+    case 'roblox':
+      return 'Roblox Studio';
     case 'godot':
       return 'Godot';
     case 'cocos':

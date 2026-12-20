@@ -276,7 +276,7 @@ export interface IsolatedWorkspace {
   branch?: string | null;
 }
 
-export type ProjectEngineKind = 'unreal' | 'unity' | 'godot' | 'cocos' | 'unknown';
+export type ProjectEngineKind = 'unreal' | 'unity' | 'godot' | 'roblox' | 'cocos' | 'unknown';
 
 export interface ProjectEngineDetection {
   engine: ProjectEngineKind;

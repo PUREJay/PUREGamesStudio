@@ -1,3 +1,5 @@
+const runningStudioProjects = new Set<string>();
+import { ROBLOX_RULES } from "../lib/pureRoblox";
 import { sessionHasContextCompression, CONTEXT_COMPRESSION_TOOL } from '@/lib/contextCompression';
 import { mergeReferenceSources, sourcesFromTool, withMessageReferences } from '@/lib/messageReferences';
 import { create } from 'zustand';
@@ -201,6 +203,7 @@ import {
   previewLocalFile,
   saveSessionHandoffSnapshot,
   steerAiCli,
+  runStudio,
   tauriAvailable,
   ugsJobWrapperPath,
   type NativeCliSkillToolsOptions,
@@ -685,6 +688,7 @@ function projectEngineGuidanceForState(
   const engineLine = configuredEngine
     ? `当前项目引擎：${configuredEngine}（来自项目设置/自动检测结果）。`
     : '当前项目引擎：未识别或自动模式。';
+  if (settings.engine === "roblox") return "\n\n" + ROBLOX_RULES + pathLine;
   const rule = configuredEngine
     ? `涉及游戏开发、图像转游戏、素材落地、代码/蓝图/组件拆解时，优先按 ${configuredEngine} 项目实现；除非用户明确要求，不要改用 Godot 或其它引擎。`
     : '涉及游戏开发、图像转游戏、素材落地、代码/蓝图/组件拆解时，必须根据工作区文件标记和上下文自动判读具体引擎（例如 .uproject=Unreal，Packages/manifest.json+ProjectSettings=Unity，project.godot=Godot，project.json/assets=Cocos），不要默认使用 Godot。';
@@ -6173,12 +6177,34 @@ export const useStore = create<StoreState>((set, get) => ({
   // a fenced ```json IRGraph; the JSON is hidden from the stream, parsed, and
   // applied to the blueprint. Pure questions (no fence) leave the graph as-is.
   runStudioPrompt: (task) => {
-    const trimmed = task.trim();
-    if (!trimmed) return;
-    get().appendChatNote(
-      '已关闭 /studio 动态多智能体编排。请直接描述编程、文档或分析需求，默认由当前编程模型单模型总控处理；素材生成、引擎识别、文件操作和验证仍由 UltraGameStudio 的专用能力承接。',
-      'system',
-    );
+    const state = get();
+    const cwd = trimmedPath(state.composer.workspace) ??
+      workspacePathForId(state.workspaces, state.activeWorkspaceId);
+    if (!task.trim() || task.trim().startsWith('-') || !tauriAvailable() || !cwd || isRemoteWorkspacePath(cwd)) {
+      state.appendChatNote('Open a local desktop workspace and enter /studio followed by a task.', 'system');
+      return;
+    }
+    if (runningStudioProjects.has(cwd)) {
+      state.appendChatNote('A Studio workflow is already running in this folder.', 'system');
+      return;
+    }
+    const project = state.workspaces.find(w => w.path === cwd);
+    const roblox = projectSettingsFromMetadata(project?.metadata).engine === 'roblox';
+    const request = roblox ? 'Roblox Studio: ' + task.trim() : task.trim();
+    runningStudioProjects.add(cwd);
+    state.appendChatNote('Studio workflow started in ' + cwd + '\n' + task, 'system');
+    const notify = (message: string) => {
+      if (get().activeWorkspaceId === state.activeWorkspaceId && get().activeSessionId === state.activeSessionId)
+        get().appendChatNote(message, 'system');
+    };
+    void runStudio(request, { cwd, concurrency: 3, trace: true })
+      .then(result => notify([
+        result.exitCode === 0 ? 'Studio workflow completed' : 'Studio workflow failed',
+        result.runDir || result.runId,
+        result.exitCode === 0 ? '' : result.stderr.slice(-600),
+      ].filter(Boolean).join('\n')))
+      .catch(error => notify(String(error)))
+      .finally(() => runningStudioProjects.delete(cwd));
   },
 
   generateImagePrompt: (text, options = {}) => {

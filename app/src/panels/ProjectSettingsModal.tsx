@@ -1,3 +1,4 @@
+import { ROBLOX_ID, robloxSetup } from '../lib/pureRoblox';
 import { cancelCatalogDiscovery } from "@/lib/tools/client";
 import { ToolCatalogPanel } from "@/components/ai/ToolCatalogPanel";
 import { projectCatalog, catalogScope, isProtocolConnected } from "@/lib/tools/catalog";
@@ -1735,6 +1736,8 @@ function ProjectSettingsModalContent({
   const [blueprintInstallError, setBlueprintInstallError] = useState<string | null>(
     null,
   );
+  const [robloxBusy, setRobloxBusy] = useState(false);
+  const [robloxMessage, setRobloxMessage] = useState('');
   const [godotSetupBusy, setGodotSetupBusy] = useState(false);
   const [godotSetupStep, setGodotSetupStep] = useState<string | null>(null);
   const [godotSetupResult, setGodotSetupResult] =
@@ -2899,6 +2902,7 @@ function ProjectSettingsModalContent({
       const merged: ProjectSettings = {
         ...settings,
         engine,
+        ...(engine === 'roblox' ? { gameFeatures: { ...settings.gameFeatures, isGameProject: true, gameExperts: true, gameExpertEngine: 'roblox' as const } } : {}),
         mcp: {
           ...settings.mcp,
           enabled: true,
@@ -4322,10 +4326,33 @@ function ProjectSettingsModalContent({
               <div className="mt-1 text-xs leading-relaxed text-fg-faint">
                 {locale === 'zh-CN'
                   ? '这里固定显示 Unity、Unreal Engine、Godot、Cocos MCP。自动检测只负责标记当前引擎，是否安装由用户自己决定。'
-                  : 'Unity, Unreal Engine, Godot, and Cocos MCP are always shown here. Auto-detect only marks the current engine; installation is up to the user.'}
+                  : 'Roblox Studio, Unity, Unreal Engine, Godot, and Cocos MCP are always shown here. Auto-detect only marks the current engine; installation is up to the user.'}
               </div>
             </div>
             <div className="grid gap-3 xl:grid-cols-2">
+              <section className="grid gap-3 rounded-md border border-border bg-panel-2 p-4">
+                <strong>Roblox Studio MCP {detectedOrConfiguredEngine === 'roblox' ? '· Current engine' : ''}</strong>
+                <p className="text-xs">Open a local place. In Assistant, select Manage MCP Servers and enable Studio as MCP server. This grants access to places available to your account. Connecting sets this project to Roblox and enables project MCP.</p>
+                <button type="button" className="rounded bg-accent px-3 py-2 text-white"
+                  disabled={robloxBusy || !workspacePath.trim() || !tauriAvailable() || !robloxSetup(navigator.userAgent)}
+                  onClick={async () => {
+                    const setup = robloxSetup(navigator.userAgent);
+                    if (!setup) return;
+                    setRobloxBusy(true);
+                    setRobloxMessage('Checking Studio connection…');
+                    try {
+                      const probe = await registerGenericMcpSetupResult(setup, 'roblox');
+                      setRobloxMessage(probe.ok ? 'Studio connected' : 'Saved, connection failed. ' + probe.message);
+                    } catch (error) {
+                      setRobloxMessage(describeError(error));
+                    } finally {
+                      setRobloxBusy(false);
+                    }
+                  }}>
+                  {settings.mcp.servers.some(s => s.id === ROBLOX_ID) ? 'Reconnect Roblox Studio' : 'Connect Roblox Studio'}
+                </button>
+                <span role="status" className="text-xs">{robloxMessage || 'Requires the desktop app on Windows or macOS.'}</span>
+              </section>
               <UnityMcpQuickSetup
                 busy={unitySetupBusy}
                 step={unitySetupStep}

@@ -1,3 +1,4 @@
+import { ROBLOX_RULES } from "./pureRoblox";
 import {
   gameExpertNameAliases,
   gameGroupAliases,
@@ -16,6 +17,7 @@ export type GameExpertEngine =
   | "auto"
   | "unity"
   | "unreal"
+  | "roblox"
   | "godot"
   | "web"
   | "custom";
@@ -56,6 +58,7 @@ export const GAME_EXPERT_ENGINE_IDS: GameExpertEngine[] = [
   "auto",
   "unity",
   "unreal",
+  "roblox",
   "godot",
   "web",
   "custom",
@@ -1515,6 +1518,18 @@ export const GAME_EXPERTS: GameExpertDefinition[] = [
     boundaries: ["不写和玩法状态脱节的文本"],
     defaultRank: 52,
   },
+  {
+    id: "roblox-specialist",
+    name: "Roblox Studio Specialist",
+    group: "Engine",
+    summary: "Luau, replication, touch input, Studio playtests",
+    role: "Implement and verify Roblox gameplay in the selected local place.",
+    triggers: ["roblox", "luau", "remoteevent", "serverscriptservice", "rbxl", "replicatedstorage"],
+    guidance: ROBLOX_RULES.split("\n"),
+    boundaries: ["Do not claim a live Studio check without evidence."],
+    engineAffinity: ["roblox"],
+    defaultRank: 53,
+  },
 ];
 
 export const CCGS_GAME_EXPERT_IDS = [
@@ -1639,6 +1654,7 @@ const GAME_TASK_TRIGGERS = [
   "blueprint",
   "gas",
   "gdscript",
+  "roblox", "luau", "rbxl",
   "unity",
   "unreal",
   "godot",
@@ -1742,7 +1758,7 @@ function normalizeEngineAffinity(
   value: unknown,
 ): Exclude<GameExpertEngine, "auto" | "custom">[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  const allowed = new Set(["unity", "unreal", "godot", "web"]);
+  const allowed = new Set(["unity", "unreal", "godot", "roblox", "web"]);
   const out = normalizeStringList(value).filter((item) =>
     allowed.has(item),
   ) as Exclude<GameExpertEngine, "auto" | "custom">[];
@@ -2184,6 +2200,7 @@ function countMatches(input: string, triggers: readonly string[]): number {
 }
 
 function inferredEngine(input: string): GameExpertEngine {
+  if (textHasAny(input, ["roblox", "luau", "rbxl", "serverscriptservice"])) return "roblox";
   if (
     textHasAny(input, ["unity", "monobehaviour", "scriptableobject", "prefab"])
   ) {
@@ -2207,6 +2224,7 @@ function isPrimaryEngineExpert(id: string, engine: GameExpertEngine): boolean {
   return (
     (engine === "unity" && id === "unity-specialist") ||
     (engine === "unreal" && id === "unreal-specialist") ||
+    (engine === "roblox" && id === "roblox-specialist") ||
     (engine === "godot" && id === "godot-specialist")
   );
 }
@@ -2313,6 +2331,7 @@ function engineLabel(engine: GameExpertEngine): string {
   if (engine === "auto") return "Auto";
   if (engine === "unity") return "Unity";
   if (engine === "unreal") return "Unreal";
+  if (engine === "roblox") return "Roblox Studio";
   if (engine === "godot") return "Godot";
   if (engine === "web") return "Web game";
   return "Custom";

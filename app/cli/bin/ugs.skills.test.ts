@@ -33,7 +33,7 @@ afterAll(async () => {
 });
 
 describe('bundled ugs skills dispatcher', () => {
-  it('exposes Node skills list even with studio disabled and no node_modules beside the installed binary', async () => {
+  it('exposes Node skills list with studio enabled and no node_modules beside the installed binary', async () => {
     const cwd = join(dir, 'workspace');
     const packageDir = join(cwd, '.ultragamestudio', 'skills', 'verify-work');
     await mkdir(packageDir, { recursive: true });
@@ -41,7 +41,7 @@ describe('bundled ugs skills dispatcher', () => {
     const { stdout } = await exec(process.execPath, [binary, '--json', 'skills', 'list', '--cwd', cwd], { cwd: dir, env: childEnv });
     const { stdout: help } = await exec(process.execPath, [binary, '--help'], { cwd: dir, env: childEnv });
     expect(help).toMatch(/^\s+skills(?:\s|\[)/m);
-    expect(help).not.toMatch(/^\s+studio\s/m);
+    expect(help).toMatch(/^\s+studio\s/m);
     expect(help).toContain('/studio');
     const result = JSON.parse(stdout);
     expect(result.entries).toHaveLength(1);

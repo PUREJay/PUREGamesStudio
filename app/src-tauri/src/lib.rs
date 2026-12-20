@@ -5105,6 +5105,24 @@ fn detect_project_engine(root: &Path) -> ProjectEngineDetection {
         };
     }
 
+    // A marker covers source-only workspaces. Never open or modify a place during detection.
+    let roblox_marker = root.join(".pure-roblox");
+    let place_dir = root.join("place");
+    let roblox_file = ["rbxlx", "rbxl"].iter().find_map(|ext| {
+        project_first_root_file_with_ext(root, ext)
+            .or_else(|| project_first_root_file_with_ext(&place_dir, ext))
+    }).or_else(|| roblox_marker.is_file().then_some(roblox_marker));
+    if let Some(file) = roblox_file {
+        return ProjectEngineDetection {
+            engine: "roblox".into(),
+            label: "Roblox Studio".into(),
+            confidence: 0.97,
+            project_file: Some(project_path_display(&file)),
+            version: None,
+            markers: vec![project_relative_marker(root, &file)],
+        };
+    }
+
     let cocos_project = root.join("project.json");
     let cocos_settings_project = root.join("settings/project.json");
     let cocos_assets = root.join("assets");
@@ -15466,23 +15484,6 @@ async fn ugs_job_wrapper_path(app: tauri::AppHandle) -> Result<Option<String>, S
     Ok(locate_ugs_job_wrapper(&app).map(|p| p.to_string_lossy().into_owned()))
 }
 
-fn default_studio_workdir(cli_path: &Path) -> PathBuf {
-    let mut current = cli_path.parent();
-    while let Some(dir) = current {
-        if dir.file_name().and_then(|name| name.to_str()) == Some("app") {
-            if let Some(root) = dir.parent() {
-                return root.to_path_buf();
-            }
-            return dir.to_path_buf();
-        }
-        current = dir.parent();
-    }
-    cli_path
-        .parent()
-        .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::current_dir().unwrap_or_else(|_| PathBuf::from(".")))
-}
-
 fn emit_studio_progress(app: &tauri::AppHandle, run_id: &str, stream: &str, text: &str) {
     if text.trim().is_empty() {
         return;
@@ -15502,7 +15503,7 @@ fn emit_studio_progress(app: &tauri::AppHandle, run_id: &str, stream: &str, text
 }
 
 fn studio_enabled() -> bool {
-    false
+    true
 }
 
 #[tauri::command]
@@ -15541,11 +15542,11 @@ async fn run_studio(
         }
 
         let cwd_trimmed = cwd.as_deref().map(str::trim).filter(|dir| !dir.is_empty());
-        let cli_path = locate_ugs_cli(cwd_trimmed, &app)?;
+        let cli_path = locate_ugs_cli(None, &app)?;
         let workdir = cwd_trimmed
             .map(PathBuf::from)
-            .filter(|path| path.is_dir())
-            .unwrap_or_else(|| default_studio_workdir(&cli_path));
+            .filter(|path| path.is_absolute() && path.is_dir())
+            .ok_or("Select an existing local project folder before running /studio.")?;
         let extra_workspace_paths =
             normalize_extra_workspace_paths(cwd.as_deref(), extra_workspace_paths);
         let workspace_context = if extra_workspace_paths.is_empty() {
@@ -22217,6 +22218,20 @@ async fn ai_cli_runtime(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn detects_roblox_places_and_source_workspaces_without_rojo() {
+        let root = std::env::temp_dir().join(format!("pure-roblox-{}-{}", std::process::id(), super::temp_stamp()));
+        std::fs::create_dir_all(root.join("place")).unwrap();
+        assert_ne!(super::detect_project_engine(&root).engine, "roblox");
+        for file in ["place/demo.rbxlx", "test.RBXL", ".pure-roblox"] {
+            let path = root.join(file);
+            std::fs::write(&path, b"").unwrap();
+            assert_eq!(super::detect_project_engine(&root).engine, "roblox");
+            std::fs::remove_file(path).unwrap();
+        }
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
     #[cfg(windows)]
     #[test]
     fn background_job_probe_rejects_reused_pid() {

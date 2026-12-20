@@ -97,7 +97,7 @@ export function TitleBarLayout({ children, sidebarOpen, onToggleSidebar, locale,
                 onClick={onToggleSidebar} controls="ugs-left-sidebar" locale={locale} />
             )}
             <Layers size={14} strokeWidth={1.5} aria-hidden="true" />
-            <span data-tauri-drag-region>UltraGameStudio</span>
+            <span data-tauri-drag-region>PURE Games Studio</span>
           </div>
           <div ref={setTarget} className="ugs-titlebar-content" data-tauri-drag-region />
         </div>

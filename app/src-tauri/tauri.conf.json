@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "UltraGameStudio",
+  "productName": "PURE Games Studio",
   "version": "0.6.4",
-  "identifier": "com.ultragamestudio.desktop",
+  "identifier": "studio.puregames.desktop",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "UltraGameStudio",
+        "title": "PURE Games Studio",
         "width": 1440,
         "height": 900,
         "minWidth": 1100,

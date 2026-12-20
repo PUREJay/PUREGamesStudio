@@ -177,7 +177,8 @@ function normalizeObjectivePath(p: string): string | null {
   if (process.platform === 'win32') {
     return normalizeWindowsExtendedPath(trimmed);
   }
-  if (isWinAbsolute(trimmed)) return null;
+  // win32.isAbsolute also accepts POSIX roots such as /tmp.
+  if (!isAbsolute(trimmed) && isWinAbsolute(trimmed)) return null;
   return isAbsolute(trimmed) ? trimmed : trimmed.replace(/\\/g, '/');
 }
 

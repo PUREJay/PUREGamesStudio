@@ -1,3 +1,32 @@
+# PURE Games Studio
+
+Roblox edition based on UltraGameStudio v0.6.4, commit 3583639. This fork retains the upstream MIT license. Upstream documentation follows the fork instructions.
+
+## Windows quick start
+
+1. Install Node.js 24 with npm, Rust stable MSVC, Visual Studio C++ Build Tools with Windows SDK, and WebView2. Install Roblox Studio separately.
+2. Extract to a short local path. Double-click Start-PURE.cmd. The first run installs dependencies and builds the desktop development app. The browser preview alone lacks the native bridge.
+3. Open a disposable local baseplate in Roblox Studio. Under Assistant, open Manage MCP Servers and enable Studio as MCP server. [Roblox instructions](https://create.roblox.com/docs/studio/mcp).
+4. In PURE Games Studio, open the folder containing the place. Project detection looks for .rbxl or .rbxlx at the root or in place/. For source-only workspaces add an empty .pure-roblox file at the root. No Rojo needed.
+5. In Project Settings, choose MCP, then Connect Roblox Studio. The button stores the official local stdio launcher and probes the connection. A successful probe reports server availability. Check tool access from your selected coding client separately. Only enable MCP for trusted workspaces. It grants access to places available to your Studio account.
+6. Start with a read-only chat request. Ask the agent to identify the active place and list the children of Workspace without edits. Compare the answer with Explorer. If the client lacks tools, use Studio's own quick connect for the client and restart it.
+
+## Workflows
+
+Configure an authenticated CLI provider before starting a run. The desktop /studio command uses the bundled CLI's configured defaults and requests three concurrent workers. It does not inherit every desktop provider or MCP setting. Model charges depend on the provider. Use the explicit word Roblox or Luau in CLI requests or create .pure-roblox in the working folder.
+
+    /studio Review this Roblox prototype for server-side reward validation and touch controls. Do not edit files. List evidence and untested cases.
+
+Inspect .ugs-run/<run-id>/ for workflow results. A model verdict alone does not establish a live Studio test. Verify movement, respawn and client/server behavior on the local place before using any changes.
+
+The Roblox specialist gives instructions on licensed asset IDs, one Studio writer, and leaving publishing to the owner. These instructions do not enforce access controls. This edition adds no publishing command, shared-library sync, generation quotas or Command Center connection. Keep private assets, place files and secrets outside this public fork.
+
+## Development checks
+
+Run npm run cli:build and npm run build in app. Run npm test -- src/lib/pureRoblox.test.ts for the integration settings. Run cargo test detects_roblox_places_and_source_workspaces_without_rojo in app/src-tauri with desktop build prerequisites installed.
+
+## Upstream documentation
+
 <p align="center">
   <img src="app/doc/images/ultragamestudio-mark.svg" alt="UltraGameStudio game development mark" width="560">
 </p>

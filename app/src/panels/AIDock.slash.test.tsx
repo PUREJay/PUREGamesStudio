@@ -2030,7 +2030,7 @@ describe("AIDock slash suggestions", () => {
     }
   });
 
-  it("hides disabled /studio and removed /deep-research entries from slash suggestions", async () => {
+  it("filters unmatched /studio and removed /deep-research entries from slash suggestions", async () => {
     resetStore();
     const view = await renderDock();
 
@@ -2064,7 +2064,7 @@ describe("AIDock slash suggestions", () => {
     }
   });
 
-  it("blocks submitted /studio commands with a local notice", async () => {
+  it("routes /studio to the workflow handler", async () => {
     resetStore();
     const sendPrompt = vi.fn(() => true);
     const runStudioPrompt = vi.fn();
@@ -2085,15 +2085,8 @@ describe("AIDock slash suggestions", () => {
         );
       });
 
-      expect(runStudioPrompt).not.toHaveBeenCalled();
+      expect(runStudioPrompt).toHaveBeenCalledWith("完成 100 题");
       expect(sendPrompt).not.toHaveBeenCalled();
-      expect(
-        useStore
-          .getState()
-          .messages.some(
-            (m) => m.role === "system" && m.text.includes("已关闭 /studio"),
-          ),
-      ).toBe(true);
       expect(input.value).toBe("");
     } finally {
       await view.cleanup();

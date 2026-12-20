@@ -13114,6 +13114,7 @@ interface GameExpertEditorDraft {
 const EDITABLE_GAME_EXPERT_ENGINES: EditableGameExpertEngine[] = [
   'unity',
   'unreal',
+  'roblox',
   'godot',
   'web',
 ];
@@ -13891,6 +13892,7 @@ function gameExpertEngineOptions(
     },
     { id: 'unity', label: 'Unity', hint: 'C#' },
     { id: 'unreal', label: 'Unreal', hint: 'UE' },
+    { id: 'roblox', label: 'Roblox Studio', hint: 'Luau' },
     { id: 'godot', label: 'Godot', hint: 'GDScript' },
     { id: 'web', label: t(locale, 'settings.gameExperts.engineWeb'), hint: 'web' },
     {
