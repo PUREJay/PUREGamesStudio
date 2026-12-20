@@ -171,6 +171,14 @@ for (const action of ['learn', 'refine'] as const) {
     );
 }
 
+program.command('pure-skills [task]')
+  .description('List bundled Roblox skills or preview the skills selected for a task')
+  .option('--extract <new-directory>', 'Export selected skill folders without overwriting existing files')
+  .action((task: string | undefined, options: {extract?: string}) => dispatch(async () => {
+    const { inspectSkills } = await import('../commands/pureSkills');
+    return inspectSkills(task, options.extract);
+  }));
+
 if (STUDIO_ENABLED) {
   program
     .command('studio <task>')

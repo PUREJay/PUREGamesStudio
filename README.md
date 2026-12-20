@@ -21,6 +21,33 @@ Inspect .ugs-run/<run-id>/ for workflow results. A model verdict alone does not 
 
 The Roblox specialist gives instructions on licensed asset IDs, one Studio writer, and leaving publishing to the owner. These instructions do not enforce access controls. This edition adds no publishing command, shared-library sync, generation quotas or Command Center connection. Keep private assets, place files and secrets outside this public fork.
 
+## Roblox skill pack
+
+Open Project Settings → Skills → PURE Roblox. Enter a task to preview the route without calling a provider. Select any skill to read its instructions, references or scripts. Clear the preview to see all 15 skills.
+
+| Need | Included skills |
+| --- | --- |
+| Picking a specialist and iterative playtesting | router, game-loop |
+| Working in Studio | roblox-studio-workflow, roblox-luau |
+| Persistence, networking and physics | roblox-datastores, roblox-networking, roblox-physics |
+| Economy and controls | roblox-simulator-economy, roblox-ui |
+| Rigs, animation and particles | roblox-characters, game-visuals |
+| Feedback, cameras and performance | game-feel, camera-systems, performance-optimization |
+| Automated assertions | roblox-automated-testing, including a synchronous Luau runner |
+
+The app uses a local keyword router adapted to Roblox. Chat in a Roblox workspace receives focused guidance. The first seven selected skills contribute inline excerpts. A Roblox /studio run also stages every selected package under its run folder. See .ugs-run/<run-id>/pure-skills.json for the source revision, selection and path. No separate skills install is required.
+
+    /studio Game Loop: in the Roblox test copy, improve the landing animation and dust particles. Playtest up to three passes. Keep the best verified copy and report skipped checks.
+
+Game Loop provides instructions and a journal helper. Its pass target defaults to three in PURE guidance. Agent budgets and available Studio tools determine execution. No helper runs automatically. Use the local Studio connection and disposable data for gameplay checks. Test copies, single-writer editing, project-specific asset restrictions and owner-controlled release remain instructions for agents. Always review actual changes.
+
+From app after npm run cli:build, preview a task or export the pack to a new folder for other clients. The export refuses existing destinations.
+
+    node cli/dist/ugs.mjs pure-skills "Fix mobile HUD spacing"
+    node cli/dist/ugs.mjs pure-skills --extract ../pure-skill-export
+
+The 14 upstream packages come from [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/4a1a306d4edd3b7668012d3f5a2849246ed5be10) under [Apache 2.0](app/pure/LICENSE) with [NOTICE](app/pure/NOTICE). PURE's testing package and integration use this fork's MIT license. Rebuild the embedded JSON from a clean checkout of the pinned revision with node scripts/pack-pure-skills.mjs PATH_TO_CHECKOUT from app. Review upstream changes before updating the pin. Keep the embedded originals unchanged and adapt route rules in app/src/lib/pureSkills/index.ts.
+
 ## Development checks
 
 Run npm run cli:build and npm run build in app. Run npm test -- src/lib/pureRoblox.test.ts for the integration settings. Run cargo test detects_roblox_places_and_source_workspaces_without_rojo in app/src-tauri with desktop build prerequisites installed.

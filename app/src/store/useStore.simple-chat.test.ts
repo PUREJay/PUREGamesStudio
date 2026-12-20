@@ -6713,6 +6713,29 @@ describe('simple-workflow chat mode', () => {
     expect(prompt).toContain('优先使用 Unreal MCP 工具读取编辑器实时状态');
   });
 
+  it('routes ordinary Roblox chat to only the requested PURE skills', async () => {
+    resetStore(simpleBlueprint('Simple chat'));
+    mockDirectRoute();
+    useStore.setState({
+      activeWorkspaceId: 'ws-roblox',
+      workspaces: [{
+        id: 'ws-roblox', path: '/test/roblox', name: 'Roblox', updatedAt: Date.now(), sessionCount: 0,
+        metadata: { projectSettings: { schemaVersion: 1, engine: 'roblox' } },
+      }],
+    });
+    const systems: string[] = [];
+    gatewayMocks.completeGatewayText.mockImplementation(async (request) => {
+      systems.push(String(request.system));
+      return 'Review the test copy.';
+    });
+    useStore.getState().sendPrompt('Check the landing animation and dust particles');
+    await waitFor(() => systems.length > 0 && !useStore.getState().aiStreaming, 'Roblox direct response');
+    expect(systems[0]).toContain('Animator');
+    expect(systems[0]).toContain('ParticleEmitter');
+    expect(systems[0]).toContain('No Rojo');
+    expect(systems[0]).not.toContain('[roblox-datastores]');
+  });
+
   it('injects the configured project engine into simple chat prompts', async () => {
     resetStore(simpleBlueprint('Simple chat'));
     mockDirectRoute();

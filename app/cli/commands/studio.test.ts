@@ -46,6 +46,23 @@ afterEach(async () => {
 });
 
 describe('ugs studio', () => {
+  it('delivers the Roblox skill route to both planner and workers in a marked project', async () => {
+    writeFileSync(join(dir, '.pure-roblox'), '');
+    const calls: string[] = [];
+    await runStudio('Game Loop: test the landing animation', {
+      cwd: dir, runId: 'pure-test', quiet: true, json: true, gateway: fakeStudioGateway(calls),
+    });
+    for (const signal of ['DYNAMIC_HARNESS', 'DYNAMIC_WORKER_RESULT']) {
+      const prompt = calls.find(call => call.includes(signal));
+      expect(prompt).toContain('Animator');
+      expect(prompt).toContain('[game-loop]');
+      expect(prompt).toContain('roblox-automated-testing');
+    }
+    const log = JSON.parse(readFileSync(join(dir,'.ugs-run','pure-test','pure-skills.json'),'utf8'));
+    expect(log.selected).toContain('roblox-characters');
+    expect(log.selected).not.toContain('roblox-ui');
+  });
+
   it('forwards independent reviewer flags into a real Anthropic request without changing foreground CLI selection', async () => {
     writeFileSync(join(dir, 'check.mjs'), "console.log('INDEPENDENT REVIEW CHECK PASSED');\n");
     const content = '---\nname: independent-review\ndescription: Use when isolating background review.\n---\nKeep completion-only review independent of foreground coding execution.\n';

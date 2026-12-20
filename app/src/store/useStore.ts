@@ -1,4 +1,5 @@
 const runningStudioProjects = new Set<string>();
+import { isRobloxTask, skillGuidance } from "../lib/pureSkills";
 import { ROBLOX_RULES } from "../lib/pureRoblox";
 import { sessionHasContextCompression, CONTEXT_COMPRESSION_TOOL } from '@/lib/contextCompression';
 import { mergeReferenceSources, sourcesFromTool, withMessageReferences } from '@/lib/messageReferences';
@@ -672,12 +673,10 @@ export function projectMcpGuidanceForState(
 function projectEngineGuidanceForState(
   state: Pick<StoreState, 'workspaces'>,
   sessionKey: WorkflowSessionKey,
+  task = '',
 ): string {
-  if (!sessionKey.workspaceId) return '';
-  const workspace = state.workspaces.find(
-    (candidate) => candidate.id === sessionKey.workspaceId,
-  );
-  if (!workspace) return '';
+  const workspace = state.workspaces.find(candidate => candidate.id === sessionKey.workspaceId);
+  if (!workspace) return isRobloxTask(task) ? '\n' + ROBLOX_RULES + skillGuidance(task) : '';
   const settings = projectSettingsFromMetadata(workspace.metadata);
   const configuredEngine =
     settings.engine !== 'auto' && settings.engine !== 'unknown'
@@ -688,7 +687,9 @@ function projectEngineGuidanceForState(
   const engineLine = configuredEngine
     ? `当前项目引擎：${configuredEngine}（来自项目设置/自动检测结果）。`
     : '当前项目引擎：未识别或自动模式。';
-  if (settings.engine === "roblox") return "\n\n" + ROBLOX_RULES + pathLine;
+  if (settings.engine === "roblox" || (!configuredEngine && isRobloxTask(task))) {
+    return "\n\n" + ROBLOX_RULES + pathLine + skillGuidance(task);
+  }
   const rule = configuredEngine
     ? `涉及游戏开发、图像转游戏、素材落地、代码/蓝图/组件拆解时，优先按 ${configuredEngine} 项目实现；除非用户明确要求，不要改用 Godot 或其它引擎。`
     : '涉及游戏开发、图像转游戏、素材落地、代码/蓝图/组件拆解时，必须根据工作区文件标记和上下文自动判读具体引擎（例如 .uproject=Unreal，Packages/manifest.json+ProjectSettings=Unity，project.godot=Godot，project.json/assets=Cocos），不要默认使用 Godot。';
@@ -6660,6 +6661,7 @@ export const useStore = create<StoreState>((set, get) => ({
     const projectEngineGuidance = projectEngineGuidanceForState(
       state,
       aiEditingSession,
+      trimmed,
     );
     const projectMcpGuidance = projectMcpGuidanceForState(state, aiEditingSession);
     const preferCliForProjectMcp = inTauri && !!projectMcpGuidance;

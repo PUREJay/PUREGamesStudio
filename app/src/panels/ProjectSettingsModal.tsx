@@ -138,6 +138,7 @@ import { useStore } from '@/store/useStore';
 import { PluginStorePanel } from '@/panels/PluginStorePanel';
 import KnowledgeBaseSettings from '@/panels/settings/KnowledgeBaseSettings';
 import ProjectCodingChannelSettings from '@/panels/settings/ProjectCodingChannelSettings';
+import PureSkillsPanel from './settings/PureSkillsPanel';
 import SkillLearningPanel from '@/panels/settings/SkillLearningPanel';
 import CapabilityTranslateDialog from '@/components/CapabilityTranslateDialog';
 import { t, type Locale } from '@/lib/i18n';
@@ -5255,6 +5256,7 @@ function ProjectSettingsModalContent({
       };
       return (
         <div className="grid gap-4">
+          <PureSkillsPanel />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs leading-relaxed text-fg-faint">
               {locale === 'zh-CN'

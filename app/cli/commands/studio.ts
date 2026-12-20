@@ -5,6 +5,7 @@
  * generates a task-specific harness, executes it immediately through the shared
  * runtime, and persists the full run protocol under `.ugs-run/<run-id>/`.
  */
+import { hasRobloxPlace, prepareSkillRun } from './pureSkills';
 import { studioRequest } from '../../src/lib/pureRoblox';
 import { spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -251,7 +252,7 @@ export async function runStudio(
   }
 
   const cwd = opts.cwd ? resolve(process.cwd(), opts.cwd) : process.cwd();
-  const task = studioRequest(input, existsSync(join(cwd, ".pure-roblox")));
+  const task = studioRequest(input, hasRobloxPlace(cwd));
   const runId = opts.runId?.trim() || makeRunId(task);
   const runDir = join(cwd, '.ugs-run', runId);
   const store = createRunStore(runId, runDir, task);
@@ -297,6 +298,7 @@ export async function runStudio(
     } catch (error) {
       skillOutcome = { status: 'unavailable', origin: skillOrigin, reason: redactSkillText(`SKILL_CONTEXT_UNAVAILABLE: ${String(error)}`) };
     }
+    if (task !== input) skillSuffix += prepareSkillRun(input, runDir);
     const executionBase = gatewayForSignal(controller.signal);
     const resumeSnapshot = opts.resume && !opts.plannerOnly ? readResumeSnapshot(runDir) : null;
     if (!opts.quiet) {
